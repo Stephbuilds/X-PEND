@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>X-PEND</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #eef0f4;
+    --bg-accent: #e4e7ff;
+    --surface: #ffffff;
+    --surface-2: #f4f5f8;
+    --border: #e3e5eb;
+    --border-strong: #d3d6de;
+    --text: #191b23;
+    --text-secondary: #62677a;
+    --text-tertiary: #9498a6;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-soft: #eef0ff;
+    --accent-contrast: #ffffff;
+    --brand-2: #06b6d4;
+    --shadow-sm: 0 1px 2px rgba(23, 24, 34, 0.06), 0 1px 1px rgba(23, 24, 34, 0.04);
+    --shadow-md: 0 8px 24px rgba(23, 24, 34, 0.08), 0 2px 6px rgba(23, 24, 34, 0.05);
+    --shadow-lg: 0 16px 40px rgba(23, 24, 34, 0.12), 0 4px 10px rgba(23, 24, 34, 0.06);
+
+    --status-pending-bg: #fef3e2;
+    --status-pending-fg: #b45309;
+    --status-approved-bg: #e3f7ec;
+    --status-approved-fg: #15803d;
+    --status-denied-bg: #fde3e3;
+    --status-denied-fg: #b42318;
+
+    --avatar-1: #6366f1; --avatar-2: #0891b2; --avatar-3: #db2777;
+    --avatar-4: #059669; --avatar-5: #d97706; --avatar-6: #7c3aed;
+
+    --approve-bg: #16a34a; --approve-hover: #15803d;
+    --deny-bg: #dc2626; --deny-hover: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14151a;
+      --bg-accent: #1c1d3a;
+      --surface: #1e2027;
+      --surface-2: #262832;
+      --border: #33353f;
+      --border-strong: #40424e;
+      --text: #edeef2;
+      --text-secondary: #9a9eac;
+      --text-tertiary: #6e7180;
+      --accent: #818cf8;
+      --accent-hover: #a5b0fb;
+      --accent-soft: #262a4d;
+      --accent-contrast: #14151a;
+      --brand-2: #22d3ee;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+
+      --status-pending-bg: #3a2c14;
+      --status-pending-fg: #f0b354;
+      --status-approved-bg: #123723;
+      --status-approved-fg: #4ade80;
+      --status-denied-bg: #3a1616;
+      --status-denied-fg: #f87171;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 480px at 12% -10%, var(--bg-accent), transparent 60%), var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header.top-header {
+    padding: 32px 32px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 42px; height: 42px; border-radius: 12px; flex: 0 0 auto;
+    background: linear-gradient(135deg, var(--accent), var(--brand-2));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 900; font-size: 1.35rem; letter-spacing: -0.05em;
+    box-shadow: var(--shadow-md);
+  }
+  .brand-text h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em; margin: 0; }
+  .brand-text p { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.85rem; }
+
+  .tab-nav {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    box-shadow: var(--shadow-sm);
+  }
+  .tab-btn {
+    padding: 8px 22px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--accent); color: var(--accent-contrast); }
+
+  main { max-width: 980px; margin: 0 auto; padding: 4px 32px 56px; }
+
+  .view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .page-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 8px 6px 14px;
+    box-shadow: var(--shadow-sm);
+    flex-wrap: wrap;
+  }
+  .login-form { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .login-form input {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.82rem;
+    width: 120px;
+  }
+  .login-form input[type="email"] { width: 170px; }
+  .login-form button[type="submit"] {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .sample-btn {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px dashed var(--border-strong);
+    background: transparent;
+    color: var(--text-tertiary);
+    font-weight: 600;
+    font-size: 0.75rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sample-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .identity-chip { display: flex; align-items: center; gap: 8px; }
+  .identity-chip .chip-name { font-weight: 700; color: var(--text); }
+  .identity-chip .chip-email { color: var(--text-tertiary); font-weight: 400; }
+  .identity-chip button {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  h2 { font-size: 1.05rem; margin: 32px 0 12px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-value { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+  .stat-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-tertiary); margin-top: 2px; }
+  .stat-card.pending .stat-value { color: var(--status-pending-fg); }
+  .stat-card.approved .stat-value { color: var(--status-approved-fg); }
+  .stat-card.denied .stat-value { color: var(--status-denied-fg); }
+
+  form.add-expense {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 8px;
+    box-shadow: var(--shadow-md);
+  }
+  .add-expense-header { flex-basis: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .add-expense-header h2 { margin: 0; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 160px; }
+  .field.wide { flex: 1 1 100%; }
+  .field label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
+  .field input {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.92rem;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .field-hint { font-size: 0.75rem; color: var(--text-tertiary); }
+  form.add-expense button[type="submit"] {
+    align-self: flex-end;
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-sm);
+  }
+  form.add-expense button[type="submit"]:hover:not(:disabled) { background: var(--accent-hover); }
+  form.add-expense button[type="submit"]:disabled { opacity: 0.45; cursor: not-allowed; }
+  .form-error { flex-basis: 100%; color: var(--status-denied-fg); font-size: 0.82rem; font-weight: 600; display: none; }
+  .form-error.show { display: block; }
+
+  .filters { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .filters button {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .filters button.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+
+  .expense-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+  .expense-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .expense-card.status-pending { border-left-color: var(--status-pending-fg); }
+  .expense-card.status-approved { border-left-color: var(--status-approved-fg); }
+  .expense-card.status-denied { border-left-color: var(--status-denied-fg); }
+  .expense-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .expense-amount { font-size: 1.15rem; font-weight: 800; }
+  .expense-reason { color: var(--text); font-size: 0.92rem; }
+  .expense-meta { color: var(--text-tertiary); font-size: 0.8rem; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .expense-meta a { color: var(--accent); text-decoration: none; }
+  .expense-meta a:hover { text-decoration: underline; }
+  .expense-note { font-size: 0.82rem; color: var(--text-secondary); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
+
+  .who { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 999px; flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 0.82rem;
+  }
+  .who-name { font-weight: 700; font-size: 0.98rem; }
+  .who-email { color: var(--text-tertiary); font-size: 0.75rem; font-weight: 400; }
+  .who-date { color: var(--text-tertiary); font-size: 0.78rem; }
+  .no-receipt { color: var(--text-tertiary); font-size: 0.85rem; }
+
+  .status-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .status-badge.status-pending { background: var(--status-pending-bg); color: var(--status-pending-fg); }
+  .status-badge.status-approved { background: var(--status-approved-bg); color: var(--status-approved-fg); }
+  .status-badge.status-denied { background: var(--status-denied-bg); color: var(--status-denied-fg); }
+
+  .review-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn-approve, .btn-deny {
+    padding: 7px 16px; border-radius: 8px; border: none;
+    font-weight: 700; font-size: 0.82rem; cursor: pointer; color: #fff;
+  }
+  .btn-approve { background: var(--approve-bg); }
+  .btn-approve:hover { background: var(--approve-hover); }
+  .btn-deny { background: var(--deny-bg); }
+  .btn-deny:hover { background: var(--deny-hover); }
+
+  .deny-note-row { display: none; gap: 8px; width: 100%; margin-top: 4px; }
+  .deny-note-row.show { display: flex; }
+  .deny-note-row input {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.85rem;
+  }
+  .deny-note-row button { padding: 8px 14px; border-radius: 8px; border: none; background: var(--deny-bg); color: #fff; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
+
+  .empty-state { color: var(--text-tertiary); font-size: 0.9rem; padding: 32px 0; text-align: center; }
+  .logged-out-state {
+    text-align: center;
+    padding: 64px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    color: var(--text-secondary);
+  }
+  .logged-out-state h2 { margin: 0 0 8px; font-size: 1.1rem; color: var(--text); }
+  .logged-out-state p { margin: 0; font-size: 0.9rem; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+<header class="top-header">
+  <div class="brand">
+    <div class="brand-mark">X</div>
+    <div class="brand-text">
+      <h1>X-PEND</h1>
+      <p>Submit and approve expenses in one place</p>
+    </div>
+  </div>
+  <nav class="tab-nav" id="tab-nav">
+    <button type="button" class="tab-btn active" data-tab="employee">Employee</button>
+    <button type="button" class="tab-btn" data-tab="manager">Manager</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Employee view -->
+  <section id="view-employee" class="view active">
+    <div class="view-header">
+      <div class="page-eyebrow">Employee Dashboard</div>
+      <div class="identity" id="emp-identity-box">
+        <form class="login-form" id="emp-login-form">
+          <input type="text" id="emp-login-name" placeholder="Your name" required />
+          <input type="email" id="emp-login-email" placeholder="you@company.com" required />
+          <button type="submit">Log in</button>
+          <button type="button" class="sample-btn" id="emp-sample-login-btn">Try sample</button>
+        </form>
+        <div class="identity-chip" id="emp-identity-chip" style="display:none">
+          <span><span class="chip-name" id="emp-identity-name"></span> <span class="chip-email" id="emp-identity-email"></span></span>
+          <button type="button" id="emp-logout-button">Switch</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="logged-out-state" id="emp-logged-out-state">
+      <h2>Log in to get started</h2>
+      <p>Enter your name and company email above to submit an expense or view your submissions.</p>
+    </div>
+
+    <div id="emp-app-content" style="display:none">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" id="emp-stat-total">0</div>
+          <div class="stat-label">Submitted</div>
+        </div>
+        <div class="stat-card pending">
+          <div class="stat-value" id="emp-stat-pending">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card approved">
+          <div class="stat-value" id="emp-stat-approved">0</div>
+          <div class="stat-label">Approved</div>
+        </div>
+        <div class="stat-card denied">
+          <div class="stat-value" id="emp-stat-denied">0</div>
+          <div class="stat-label">Denied</div>
+        </div>
+      </div>
+
+      <form class="add-expense" id="emp-add-form">
+        <div class="add-expense-header">
+          <h2>New expense</h2>
+          <button type="button" class="sample-btn" id="emp-sample-expense-btn">Fill sample expense</button>
+        </div>
+        <div class="field">
+          <label for="emp-amount">Amount ($)</label>
+          <input type="number" id="emp-amount" step="0.01" min="0.01" required />
+        </div>
+        <div class="field">
+          <label for="emp-expense-date">Date</label>
+          <input type="date" id="emp-expense-date" required />
+        </div>
+        <div class="field wide">
+          <label for="emp-reason">Reason</label>
+          <input type="text" id="emp-reason" placeholder="e.g. Client dinner with Acme Corp" required />
+        </div>
+        <div class="field wide">
+          <label for="emp-receipt">Receipt (optional, but recommended)</label>
+          <input type="file" id="emp-receipt" accept="image/*,.pdf" />
+          <span class="field-hint">Attaching a receipt helps your manager approve faster.</span>
+        </div>
+        <button type="submit" id="emp-add-button">Submit expense</button>
+        <div class="form-error" id="emp-form-error"></div>
+      </form>
+
+      <h2>Your submissions</h2>
+      <div id="emp-expense-list"></div>
+    </div>
+  </section>
+
+  <!-- Manager view -->
+  <section id="view-manager" class="view">
+    <div class="view-header">
+      <div class="page-eyebrow">Manager Dashboard</div>
+      <div class="identity" id="mgr-identity-box">
+        <form class="login-form" id="mgr-login-form">
+          <input type="text" id="mgr-login-name" placeholder="Your name" required />
+          <input type="email" id="mgr-login-email" placeholder="you@company.com" required />
+          <button type="submit">Log in</button>
+          <button type="button" class="sample-btn" id="mgr-sample-login-btn">Try sample</button>
+        </form>
+        <div class="identity-chip" id="mgr-identity-chip" style="display:none">
+          <span><span class="chip-name" id="mgr-identity-name"></span> <span class="chip-email" id="mgr-identity-email"></span></span>
+          <button type="button" id="mgr-logout-button">Switch</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card pending">
+        <div class="stat-value" id="mgr-stat-pending">0</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card pending">
+        <div class="stat-value" id="mgr-stat-pending-amount">$0</div>
+        <div class="stat-label">Pending amount</div>
+      </div>
+      <div class="stat-card approved">
+        <div class="stat-value" id="mgr-stat-approved">0</div>
+        <div class="stat-label">Approved</div>
+      </div>
+      <div class="stat-card denied">
+        <div class="stat-value" id="mgr-stat-denied">0</div>
+        <div class="stat-label">Denied</div>
+      </div>
+    </div>
+
+    <div class="filters" id="mgr-filters">
+      <button data-filter="All" class="active">All</button>
+      <button data-filter="Pending">Pending</button>
+      <button data-filter="Approved">Approved</button>
+      <button data-filter="Denied">Denied</button>
+    </div>
+    <div id="mgr-expense-list"></div>
+  </section>
+</main>
+
+<script>
+// ---------- Tab switching ----------
+const tabNav = document.getElementById('tab-nav');
+const views = { employee: document.getElementById('view-employee'), manager: document.getElementById('view-manager') };
+tabNav.addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  const tab = btn.dataset.tab;
+  [...tabNav.querySelectorAll('.tab-btn')].forEach((b) => b.classList.toggle('active', b === btn));
+  Object.entries(views).forEach(([key, el]) => el.classList.toggle('active', key === tab));
+  if (tab === 'employee') empFetchExpenses();
+  if (tab === 'manager') mgrFetchExpenses();
+});
+
+// ---------- Employee view ----------
+let empFetchExpenses;
+(function () {
+  const STORAGE_KEY = 'expenseTrackerUser';
+  const SAMPLE_IDENTITIES = [
+    { name: 'Alex Rivera', email: 'alex.rivera@example.com' },
+    { name: 'Priya Nair', email: 'priya.nair@example.com' },
+    { name: 'Chidi Okafor', email: 'chidi.okafor@example.com' },
+    { name: 'Mei Lin', email: 'mei.lin@example.com' },
+  ];
+  const SAMPLE_EXPENSES = [
+    { reason: 'Client lunch with Acme Corp', amount: 42.50 },
+    { reason: 'Taxi to airport', amount: 28.00 },
+    { reason: 'Hotel stay — conference', amount: 189.00 },
+    { reason: 'Software subscription renewal', amount: 15.99 },
+    { reason: 'Office supplies', amount: 34.20 },
+    { reason: 'Team lunch', amount: 61.75 },
+  ];
+
+  function loadStoredUser() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      return parsed && parsed.name && parsed.email ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+  let currentUser = loadStoredUser();
+  let lastExpenses = [];
+
+  const listEl = document.getElementById('emp-expense-list');
+  const form = document.getElementById('emp-add-form');
+  const formError = document.getElementById('emp-form-error');
+  const loginForm = document.getElementById('emp-login-form');
+  const identityChip = document.getElementById('emp-identity-chip');
+  const identityName = document.getElementById('emp-identity-name');
+  const identityEmail = document.getElementById('emp-identity-email');
+  const logoutButton = document.getElementById('emp-logout-button');
+  const loggedOutState = document.getElementById('emp-logged-out-state');
+  const appContent = document.getElementById('emp-app-content');
+
+  function updateIdentityUI() {
+    const hasIdentity = Boolean(currentUser);
+    loginForm.style.display = hasIdentity ? 'none' : '';
+    identityChip.style.display = hasIdentity ? '' : 'none';
+    if (hasIdentity) {
+      identityName.textContent = currentUser.name;
+      identityEmail.textContent = `(${currentUser.email})`;
+    }
+    loggedOutState.style.display = hasIdentity ? 'none' : '';
+    appContent.style.display = hasIdentity ? '' : 'none';
+  }
+
+  document.getElementById('emp-sample-login-btn').addEventListener('click', () => {
+    const sample = SAMPLE_IDENTITIES[Math.floor(Math.random() * SAMPLE_IDENTITIES.length)];
+    document.getElementById('emp-login-name').value = sample.name;
+    document.getElementById('emp-login-email').value = sample.email;
+  });
+
+  document.getElementById('emp-sample-expense-btn').addEventListener('click', () => {
+    const sample = SAMPLE_EXPENSES[Math.floor(Math.random() * SAMPLE_EXPENSES.length)];
+    document.getElementById('emp-amount').value = sample.amount.toFixed(2);
+    document.getElementById('emp-reason').value = sample.reason;
+    document.getElementById('emp-expense-date').value = new Date().toISOString().slice(0, 10);
+  });
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('emp-login-name').value.trim();
+    const email = document.getElementById('emp-login-email').value.trim();
+    if (!name || !email) return;
+    currentUser = { name, email };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentUser));
+    updateIdentityUI();
+    render(lastExpenses);
+  });
+
+  logoutButton.addEventListener('click', () => {
+    currentUser = null;
+    localStorage.removeItem(STORAGE_KEY);
+    updateIdentityUI();
+    render(lastExpenses);
+  });
+
+  async function fetchExpenses() {
+    const res = await fetch('/api/expenses');
+    lastExpenses = await res.json();
+    render(lastExpenses);
+  }
+  empFetchExpenses = fetchExpenses;
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function statusClass(status) {
+    return 'status-' + status.toLowerCase();
+  }
+
+  function renderStats(mine) {
+    document.getElementById('emp-stat-total').textContent = mine.length;
+    document.getElementById('emp-stat-pending').textContent = mine.filter((e) => e.status === 'Pending').length;
+    document.getElementById('emp-stat-approved').textContent = mine.filter((e) => e.status === 'Approved').length;
+    document.getElementById('emp-stat-denied').textContent = mine.filter((e) => e.status === 'Denied').length;
+  }
+
+  function render(expenses) {
+    listEl.innerHTML = '';
+    if (!currentUser) return;
+
+    const mine = expenses.filter((e) => e.employee_email === currentUser.email);
+    renderStats(mine);
+
+    if (mine.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">No expenses submitted yet.</div>';
+      return;
+    }
+
+    for (const e of mine) {
+      const card = document.createElement('div');
+      card.className = 'expense-card ' + statusClass(e.status);
+
+      const top = document.createElement('div');
+      top.className = 'expense-top';
+      top.innerHTML = `
+        <span class="expense-amount">$${Number(e.amount).toFixed(2)}</span>
+        <span class="status-badge ${statusClass(e.status)}">${e.status}</span>
+      `;
+      card.appendChild(top);
+
+      const reason = document.createElement('div');
+      reason.className = 'expense-reason';
+      reason.textContent = e.reason;
+      card.appendChild(reason);
+
+      const meta = document.createElement('div');
+      meta.className = 'expense-meta';
+      meta.innerHTML = `
+        <span>${escapeHtml(e.expense_date)}</span>
+        ${e.receipt_path ? `<a href="/uploads/${encodeURIComponent(e.receipt_path)}" target="_blank" rel="noopener">View receipt</a>` : '<span>No receipt</span>'}
+      `;
+      card.appendChild(meta);
+
+      if (e.manager_note) {
+        const note = document.createElement('div');
+        note.className = 'expense-note';
+        note.textContent = `Manager note: ${e.manager_note}`;
+        card.appendChild(note);
+      }
+
+      listEl.appendChild(card);
+    }
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentUser) return;
+    formError.classList.remove('show');
+
+    const fd = new FormData();
+    fd.append('amount', document.getElementById('emp-amount').value);
+    fd.append('expense_date', document.getElementById('emp-expense-date').value);
+    fd.append('reason', document.getElementById('emp-reason').value);
+    const receiptFile = document.getElementById('emp-receipt').files[0];
+    if (receiptFile) fd.append('receipt', receiptFile);
+
+    const res = await fetch('/api/expenses', {
+      method: 'POST',
+      headers: { 'X-User-Name': currentUser.name, 'X-User-Email': currentUser.email },
+      body: fd,
+    });
+
+    if (res.ok) {
+      form.reset();
+      await fetchExpenses();
+      if (typeof mgrFetchExpenses === 'function') mgrFetchExpenses();
+    } else {
+      const body = await res.json().catch(() => ({}));
+      formError.textContent = body.error || 'Submission failed';
+      formError.classList.add('show');
+    }
+  });
+
+  updateIdentityUI();
+  fetchExpenses();
+})();
+
+// ---------- Manager view ----------
+let mgrFetchExpenses;
+(function () {
+  const STORAGE_KEY = 'expenseTrackerManager';
+  const SAMPLE_IDENTITIES = [
+    { name: 'Taylor Morgan', email: 'taylor.morgan@example.com' },
+    { name: 'Jamie Chen', email: 'jamie.chen@example.com' },
+    { name: 'Sam Okoye', email: 'sam.okoye@example.com' },
+  ];
+
+  function loadStoredUser() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      return parsed && parsed.name && parsed.email ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+  let currentUser = loadStoredUser();
+  let lastExpenses = [];
+  let activeFilter = 'All';
+
+  const AVATAR_COLORS = ['var(--avatar-1)', 'var(--avatar-2)', 'var(--avatar-3)', 'var(--avatar-4)', 'var(--avatar-5)', 'var(--avatar-6)'];
+
+  const listEl = document.getElementById('mgr-expense-list');
+  const filtersEl = document.getElementById('mgr-filters');
+  const loginForm = document.getElementById('mgr-login-form');
+  const identityChip = document.getElementById('mgr-identity-chip');
+  const identityName = document.getElementById('mgr-identity-name');
+  const identityEmail = document.getElementById('mgr-identity-email');
+  const logoutButton = document.getElementById('mgr-logout-button');
+
+  function initials(name) { return name.slice(0, 2).toUpperCase(); }
+  function avatarColor(name) {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+    return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+  }
+  function statusClass(status) { return 'status-' + status.toLowerCase(); }
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function updateIdentityUI() {
+    const hasIdentity = Boolean(currentUser);
+    loginForm.style.display = hasIdentity ? 'none' : '';
+    identityChip.style.display = hasIdentity ? '' : 'none';
+    if (hasIdentity) {
+      identityName.textContent = currentUser.name;
+      identityEmail.textContent = `(${currentUser.email})`;
+    }
+  }
+
+  document.getElementById('mgr-sample-login-btn').addEventListener('click', () => {
+    const sample = SAMPLE_IDENTITIES[Math.floor(Math.random() * SAMPLE_IDENTITIES.length)];
+    document.getElementById('mgr-login-name').value = sample.name;
+    document.getElementById('mgr-login-email').value = sample.email;
+  });
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('mgr-login-name').value.trim();
+    const email = document.getElementById('mgr-login-email').value.trim();
+    if (!name || !email) return;
+    currentUser = { name, email };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentUser));
+    updateIdentityUI();
+    render(lastExpenses);
+  });
+
+  logoutButton.addEventListener('click', () => {
+    currentUser = null;
+    localStorage.removeItem(STORAGE_KEY);
+    updateIdentityUI();
+    render(lastExpenses);
+  });
+
+  filtersEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-filter]');
+    if (!btn) return;
+    activeFilter = btn.dataset.filter;
+    [...filtersEl.querySelectorAll('button')].forEach((b) => b.classList.toggle('active', b === btn));
+    render(lastExpenses);
+  });
+
+  async function fetchExpenses() {
+    const res = await fetch('/api/expenses');
+    lastExpenses = await res.json();
+    render(lastExpenses);
+  }
+  mgrFetchExpenses = fetchExpenses;
+
+  async function review(id, status, note) {
+    const res = await fetch(`/api/expenses/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-User-Name': currentUser.name, 'X-User-Email': currentUser.email },
+      body: JSON.stringify({ status, manager_note: note || undefined }),
+    });
+    if (res.ok) {
+      await fetchExpenses();
+      if (typeof empFetchExpenses === 'function') empFetchExpenses();
+    } else {
+      const body = await res.json().catch(() => ({}));
+      alert(body.error || 'Review failed');
+    }
+  }
+
+  function renderStats(expenses) {
+    const pending = expenses.filter((e) => e.status === 'Pending');
+    document.getElementById('mgr-stat-pending').textContent = pending.length;
+    document.getElementById('mgr-stat-pending-amount').textContent = '$' + pending.reduce((sum, e) => sum + Number(e.amount), 0).toFixed(2);
+    document.getElementById('mgr-stat-approved').textContent = expenses.filter((e) => e.status === 'Approved').length;
+    document.getElementById('mgr-stat-denied').textContent = expenses.filter((e) => e.status === 'Denied').length;
+  }
+
+  function render(expenses) {
+    listEl.innerHTML = '';
+    renderStats(expenses);
+    const filtered = activeFilter === 'All' ? expenses : expenses.filter((e) => e.status === activeFilter);
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">No expenses to show.</div>';
+      return;
+    }
+
+    for (const e of filtered) {
+      listEl.appendChild(renderCard(e));
+    }
+  }
+
+  function renderCard(e) {
+    const card = document.createElement('div');
+    card.className = 'expense-card ' + statusClass(e.status);
+
+    const top = document.createElement('div');
+    top.className = 'expense-top';
+
+    const who = document.createElement('div');
+    who.className = 'who';
+    who.innerHTML = `
+      <div class="avatar" style="background:${avatarColor(e.employee_name)}">${initials(e.employee_name)}</div>
+      <div>
+        <div class="who-name">${escapeHtml(e.employee_name)} <span class="who-email">${escapeHtml(e.employee_email || '')}</span></div>
+        <div class="who-date">${escapeHtml(e.expense_date)}</div>
+      </div>
+    `;
+    top.appendChild(who);
+
+    const right = document.createElement('div');
+    right.style.display = 'flex';
+    right.style.alignItems = 'center';
+    right.style.gap = '12px';
+    right.innerHTML = `
+      <span class="expense-amount">$${Number(e.amount).toFixed(2)}</span>
+      <span class="status-badge ${statusClass(e.status)}">${e.status}</span>
+    `;
+    top.appendChild(right);
+    card.appendChild(top);
+
+    const reason = document.createElement('div');
+    reason.className = 'expense-reason';
+    reason.textContent = e.reason;
+    card.appendChild(reason);
+
+    const meta = document.createElement('div');
+    meta.className = 'expense-meta';
+    meta.innerHTML = e.receipt_path
+      ? `<a href="/uploads/${encodeURIComponent(e.receipt_path)}" target="_blank" rel="noopener">View receipt (${escapeHtml(e.receipt_filename || 'file')})</a>`
+      : `<span class="no-receipt">No receipt uploaded</span>`;
+    card.appendChild(meta);
+
+    if (e.manager_note) {
+      const note = document.createElement('div');
+      note.className = 'expense-note';
+      note.textContent = `Note (${e.reviewed_by || 'manager'}): ${e.manager_note}`;
+      card.appendChild(note);
+    }
+
+    if (e.status === 'Pending') {
+      const actions = document.createElement('div');
+      actions.className = 'review-actions';
+
+      const approveBtn = document.createElement('button');
+      approveBtn.className = 'btn-approve';
+      approveBtn.textContent = 'Approve';
+      approveBtn.disabled = !currentUser;
+      approveBtn.title = currentUser ? '' : 'Log in to review';
+      approveBtn.addEventListener('click', () => review(e.id, 'Approved', ''));
+      actions.appendChild(approveBtn);
+
+      const denyBtn = document.createElement('button');
+      denyBtn.className = 'btn-deny';
+      denyBtn.textContent = 'Deny';
+      denyBtn.disabled = !currentUser;
+      denyBtn.title = currentUser ? '' : 'Log in to review';
+      actions.appendChild(denyBtn);
+
+      const denyRow = document.createElement('div');
+      denyRow.className = 'deny-note-row';
+      denyRow.innerHTML = `<input type="text" placeholder="Reason for denial (optional)" />`;
+      const denyConfirm = document.createElement('button');
+      denyConfirm.textContent = 'Confirm deny';
+      denyRow.appendChild(denyConfirm);
+
+      denyBtn.addEventListener('click', () => denyRow.classList.toggle('show'));
+      denyConfirm.addEventListener('click', () => {
+        const note = denyRow.querySelector('input').value;
+        review(e.id, 'Denied', note);
+      });
+
+      card.appendChild(actions);
+      card.appendChild(denyRow);
+    }
+
+    return card;
+  }
+
+  updateIdentityUI();
+  fetchExpenses();
+})();
+</script>
+</body>
+</html>
